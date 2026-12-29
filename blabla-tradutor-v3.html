@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blá Blá Blá Tradutor — atendimento sem barreira de idioma</title>
+<meta name="description" content="Tradutor de atendimento português, inglês e espanhol: frases prontas que funcionam sem internet, modo conversa frente a frente e tela grande para mostrar ao cliente.">
+<style>
+:root{color-scheme:light;--bg:#eef6f1;--card:#fff;--ink:#003f2a;--soft:#46695b;--line:#cfe3da;--brand:#003f2a;--accent:#00a443;--accent-ink:#00170f;--rec:#b3261e;--chip:#e3f2e9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#04170f;--card:#0a2a1d;--ink:#e8f6ef;--soft:#9cc4b2;--line:#1e5a42;--chip:#103a29}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--brand);color:#fff;border-bottom:8px solid var(--accent);padding:22px 16px 48px;text-align:center}
+h1{margin:0;font-size:1.5rem;letter-spacing:-.01em}header p{margin:4px 0 0;color:#bfe6d0}
+main{max-width:600px;margin:-32px auto 0;padding:0 14px;display:grid;gap:12px}
+button{font:inherit;font-weight:600;min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h2{font-size:1rem;margin:2px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 6px 20px #003f2a14}
+.dir{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;font-weight:700;font-size:1.05rem}
+#swap{width:48px;padding:0;background:var(--brand);color:#fff;border-color:var(--accent);font-size:1.3rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;background:var(--bg);border-radius:999px;padding:4px}
+.seg button{border:0;background:transparent;min-height:44px}
+.seg [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.modes button{border-color:var(--accent)}
+textarea{width:100%;min-height:110px;font:inherit;font-size:1.2rem;border:0;background:transparent;color:var(--ink);resize:vertical;padding:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#mic{background:var(--brand);color:#fff;border-color:var(--brand);display:flex;gap:8px;align-items:center}
+#mic.on,.micbtn.on{background:var(--rec);border-color:var(--rec);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #b3261e33}}
+@media(prefers-reduced-motion:reduce){#mic.on,.micbtn.on{animation:none}}
+#go{margin-left:auto;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#clear{border:0;background:transparent;color:var(--soft);padding:0 8px}
+#msg{margin:0;text-align:center;color:var(--soft)}#msg:empty{display:none}
+#net{margin:0;text-align:center;font-size:.88rem;color:var(--soft)}#net.off{color:var(--rec);font-weight:700}
+.res{background:var(--brand);color:#fff;border-color:var(--accent)}
+#out{min-height:84px;padding:6px;font-size:1.4rem;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+#out:empty::before{content:"A tradução aparece aqui";color:#9fcdb6}
+.res button{flex:1;background:#ffffff14;color:#fff;border-color:#ffffff40;padding:0 8px;min-width:104px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{min-height:40px;padding:0 12px;font-size:.9rem;background:var(--chip);border-color:transparent}
+.chips [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.phrases{display:grid;gap:8px}
+.phrase{text-align:left;border-radius:16px;padding:10px 14px;height:auto}
+.phrase b{display:block;font-size:1.02rem}
+.phrase span{display:block;color:var(--soft);font-weight:400;font-size:.92rem;margin-top:2px}
+.hint{font-size:.84rem;color:var(--soft);margin:10px 0 0}
+.field-label{display:flex;justify-content:space-between;color:var(--soft);font-size:.9rem;font-weight:600;margin:8px 0 4px}
+select.voice-select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;padding:8px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+label.check{display:flex;gap:8px;align-items:center;color:var(--soft);min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.hist{display:grid;gap:8px}
+.hist button{text-align:left;border-radius:14px;height:auto;padding:10px 14px}
+.hist b{display:block}.hist span{color:var(--soft);font-weight:400;font-size:.9rem}
+.empty{color:var(--soft);margin:0}
+.overlay{position:fixed;inset:0;background:var(--brand);color:#fff;z-index:50;display:flex;flex-direction:column}
+.overlay[hidden]{display:none}
+.big-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+#bigText{font-size:clamp(2rem,9vw,4.2rem);line-height:1.2;font-weight:800;overflow-wrap:anywhere;max-width:22ch}
+.overlay .bar{display:flex;gap:8px;padding:14px;flex-wrap:wrap}
+.overlay .bar button{flex:1;background:#ffffff14;color:#fff;border-color:#ffffff40;min-width:120px}
+.face{display:grid;grid-template-rows:1fr 1fr;height:100%}
+.side{padding:16px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side.client{transform:rotate(180deg);background:#ffffff0d;border-bottom:1px solid #ffffff2a}
+.side .who{font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9fcdb6}
+.side .txt{flex:1;font-size:clamp(1.4rem,6vw,2.4rem);font-weight:700;line-height:1.3;overflow:auto;overflow-wrap:anywhere}
+.side .txt:empty::before{content:attr(data-empty);color:#9fcdb6;font-weight:400;font-size:1.05rem}
+.side .row button{flex:1;background:#ffffff14;color:#fff;border-color:#ffffff40}
+.side input{flex:2;min-height:48px;border-radius:999px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font:inherit;padding:0 16px;min-width:140px}
+.side input::placeholder{color:#9fcdb6}
+#faceMsg{margin:0;padding:0 16px;text-align:center;color:#bfe6d0;min-height:1.5em}
+footer{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:600px;margin:auto;padding:18px 16px 32px}
+.fv,.vr{margin:0;color:var(--soft);font-size:.8rem;text-align:center}
+.hide{display:none!important}
+footer .hb{display:flex;gap:8px;align-items:center;border-radius:999px;border-color:var(--accent);background:transparent}
+.au{position:relative;width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;text-align:center}
+.au .ic{width:84px;height:84px;margin:0 auto 12px;display:block}
+.an{font-size:clamp(1.6rem,7vw,2.1rem);font-weight:800}
+.as{color:var(--soft);font-weight:600;margin:6px 0 14px}
+.au hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.af{font-weight:800;font-size:1.1rem;text-align:left;margin-bottom:14px}
+.bd{display:inline-block;background:#d6f0de;color:#0a6b2f;font-weight:700;border-radius:999px;padding:6px 18px}
+.at{color:var(--soft);margin-top:12px}
+.ab{text-align:left;margin:0 0 10px;font-size:.95rem}
+.x{position:absolute;top:6px;right:8px;width:48px;border:0;background:none;font-size:1.6rem;padding:0;color:var(--ink)}
+.dev-card #devToggle{width:100%;background:transparent}
+#devPanel{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+#devInfo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#devInfo div{background:var(--bg);border-radius:10px;padding:8px;font-size:.82rem;overflow-wrap:anywhere}
+#devInfo dt{color:var(--soft)}#devInfo dd{margin:2px 0 0;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<header><h1>Blá Blá Blá Tradutor</h1><p>O tradutor pensado para o atendimento</p></header>
+<main>
+  <section class="card" aria-label="Idiomas e modos">
+    <div class="dir"><span id="de">Inglês</span><button id="swap" aria-label="Inverter direção da tradução">⇄</button><span id="para">Português</span></div>
+    <div class="seg" role="group" aria-label="Idioma estrangeiro"><button data-lang="en" aria-pressed="true">Inglês</button><button data-lang="es" aria-pressed="false">Espanhol</button></div>
+    <div class="modes">
+      <button id="openFace" type="button">Conversa frente a frente</button>
+      <button id="openBig" type="button" disabled>Mostrar em tela grande</button>
+    </div>
+    <p class="hint">Frente a frente: metade da tela vira para o cliente ler no idioma dele. Tela grande: a tradução gigante para mostrar sem entregar o aparelho.</p>
+  </section>
+
+  <section class="card" aria-label="Texto para traduzir">
+    <label class="sr" for="src">Texto original</label>
+    <textarea id="src" placeholder="Digite o texto ou toque em Falar"></textarea>
+    <div class="row">
+      <button id="mic" type="button"><span aria-hidden="true">●</span><span id="miclb">Falar</span></button>
+      <button id="clear" type="button">Limpar</button>
+      <button id="go" type="button">Traduzir</button>
+    </div>
+  </section>
+
+  <p id="net" role="status"></p>
+  <p id="msg" role="status"></p>
+
+  <section class="card res" aria-label="Tradução">
+    <div id="out" aria-live="polite"></div>
+    <div class="row">
+      <button id="play" type="button" disabled>Ouvir</button>
+      <button id="slow" type="button" disabled>Repetir devagar</button>
+      <button id="copy" type="button" disabled>Copiar</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Frases prontas do atendimento">
+    <h2>Frases prontas do atendimento</h2>
+    <div class="chips" id="catChips" role="group" aria-label="Categoria de frases"></div>
+    <div class="phrases" id="phraseList"></div>
+    <p class="hint">Um toque traduz e fala a frase. As frases prontas já vêm traduzidas no aplicativo: funcionam <strong>sem internet</strong>, direto do aparelho.</p>
+  </section>
+
+  <section class="card" aria-label="Histórico da conversa">
+    <h2>Histórico desta conversa</h2>
+    <div class="hist" id="histList"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="clearHist" type="button">Apagar histórico</button>
+    </div>
+    <label class="check"><input type="checkbox" id="saveHist" checked> Guardar histórico neste aparelho</label>
+    <p class="hint">O histórico fica só neste aparelho, para retomar a conversa se a tela fechar. Apague ao terminar o atendimento se preferir.</p>
+  </section>
+
+  <section class="card" aria-label="Configurações de voz">
+    <h2>Voz da tradução</h2>
+    <label class="field-label" for="voiceSelect">Voz (a melhor do aparelho é escolhida sozinha)</label>
+    <select id="voiceSelect" class="voice-select"><option value="">Carregando vozes…</option></select>
+    <label class="field-label" for="rate">Velocidade <output id="rateValue">0,95×</output></label>
+    <input id="rate" type="range" min="0.6" max="1.2" step="0.05" value="0.95">
+    <label class="field-label" for="pitch">Tom da voz <output id="pitchValue">1,00</output></label>
+    <input id="pitch" type="range" min="0.8" max="1.2" step="0.05" value="1">
+    <div class="row" style="margin-top:10px">
+      <button id="refreshVoices" type="button">Atualizar vozes</button>
+      <button id="stopAudio" type="button">Parar áudio</button>
+    </div>
+    <label class="check"><input type="checkbox" id="auto" checked> Falar a tradução automaticamente</label>
+    <p class="hint">A naturalidade depende das vozes instaladas no aparelho. O aplicativo prefere vozes naturais/neurais quando existem e lembra a sua escolha por idioma.</p>
+  </section>
+
+  <section class="card dev-card">
+    <button id="devToggle" type="button" aria-expanded="false" aria-controls="devPanel">Modo desenvolvedor</button>
+    <div id="devPanel" class="hide" aria-live="polite">
+      <h2>Diagnóstico do aplicativo</h2>
+      <dl id="devInfo"></dl>
+      <button id="runDiagnostics" type="button">Executar diagnóstico</button>
+      <p class="hint">Informações técnicas locais. Não expõe chaves nem desbloqueia recursos de outros serviços.</p>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="bigOverlay" hidden role="dialog" aria-modal="true" aria-label="Tradução em tela grande">
+  <div class="big-wrap"><div id="bigText"></div></div>
+  <div class="bar">
+    <button id="bigPlay" type="button">Ouvir</button>
+    <button id="bigSlow" type="button">Repetir devagar</button>
+    <button id="bigClose" type="button">Fechar</button>
+  </div>
+</div>
+
+<div class="overlay" id="faceOverlay" hidden role="dialog" aria-modal="true" aria-label="Conversa frente a frente">
+  <div class="face">
+    <div class="side client">
+      <div class="who" id="clientWho">Cliente</div>
+      <div class="txt" id="clientText" data-empty="A tradução para o cliente aparece aqui."></div>
+      <div class="row">
+        <button class="micbtn" id="clientMic" type="button">Falar</button>
+        <button id="clientPlay" type="button">Ouvir de novo</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="who">Você (português)</div>
+      <div class="txt" id="attText" data-empty="O que o cliente falar aparece aqui em português."></div>
+      <div class="row">
+        <input id="faceInput" type="text" placeholder="Escreva em português…" aria-label="Escrever em português">
+        <button id="faceSend" type="button">Traduzir</button>
+        <button class="micbtn" id="attMic" type="button">Falar</button>
+      </div>
+    </div>
+  </div>
+  <p id="faceMsg" role="status"></p>
+  <div class="bar"><button id="faceClose" type="button">Encerrar conversa frente a frente</button></div>
+</div>
+
+<footer>
+<p class="fv">Blá Blá Blá Tradutor · versão 3.0 · frases prontas sem internet, frente a frente e tela grande</p>
+<button id="sobre" class="hb" type="button" aria-label="Sobre o autor" title="Sobre o autor" aria-expanded="false" aria-controls="autor"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span>Sobre</span></button>
+<section id="autor" class="card au hide" role="dialog" aria-label="Sobre o autor"><button id="fechar" class="x" type="button" aria-label="Fechar">×</button>
+<svg class="ic" viewBox="0 0 84 84" aria-hidden="true"><rect width="84" height="84" rx="20" fill="#003F2A"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M33 34L25 42L33 50"/><path d="M46 32L38 52"/><path d="M51 34L59 42L51 50"/></g></svg>
+<div class="an">BRUNO CHAVANTE</div>
+<div class="as">SOFTWARE DEVELOPMENT</div>
+<hr>
+<div class="af">Bruno Eugênio Teixeira dos Santos Chavante</div>
+<span class="bd">Independent Software Developer</span>
+<div class="at">Software • Technology • Innovation</div>
+<hr>
+<p class="ab">Este aplicativo nasceu da necessidade de se comunicar com consumidores estrangeiros no atendimento. Ele traduz entre português, inglês e espanhol, com frases prontas do atendimento que funcionam sem internet, modo conversa frente a frente e tela grande para mostrar ao cliente. Confira traduções importantes antes de usar.</p>
+<p class="ab">Privacidade: o texto livre é enviado ao serviço gratuito MyMemory para traduzir; as frases prontas não saem do aparelho. O reconhecimento de voz pode enviar áudio a serviços do navegador. O histórico fica só neste aparelho. Não informe dados sigilosos.</p>
+<div class="vr">Versão 3.0 · Atualizado em dezembro de 2026</div>
+</section>
+</footer>
+<script id="core">
+'use strict';
+/* Núcleo puro (sem DOM): frases do atendimento, divisão p/ API, escolha de voz. */
+const FRASES = [
+  {cat:'Chegada', pt:'Bom dia, como posso ajudar?', en:'Good morning, how can I help you?', es:'Buenos días, ¿en qué puedo ayudarle?'},
+  {cat:'Chegada', pt:'Boa tarde, como posso ajudar?', en:'Good afternoon, how can I help you?', es:'Buenas tardes, ¿en qué puedo ayudarle?'},
+  {cat:'Chegada', pt:'Um momento, por favor.', en:'One moment, please.', es:'Un momento, por favor.'},
+  {cat:'Chegada', pt:'Vou verificar no sistema.', en:"I'll check in the system.", es:'Voy a verificar en el sistema.'},
+  {cat:'Documentos e conta', pt:'Pode me mostrar um documento com foto?', en:'Could you show me a photo ID?', es:'¿Puede mostrarme un documento con foto?'},
+  {cat:'Documentos e conta', pt:'Qual é o número da sua conta contrato?', en:'What is your account number?', es:'¿Cuál es el número de su cuenta?'},
+  {cat:'Documentos e conta', pt:'Preciso do endereço completo, com o número da casa.', en:'I need the full address, including the house number.', es:'Necesito la dirección completa, con el número de la casa.'},
+  {cat:'Documentos e conta', pt:'Anote o número do protocolo.', en:'Please write down the protocol number.', es:'Anote el número de protocolo.'},
+  {cat:'Fatura e pagamento', pt:'A data de vencimento está nesta fatura.', en:'The due date is on this bill.', es:'La fecha de vencimiento está en esta factura.'},
+  {cat:'Fatura e pagamento', pt:'O valor total está aqui, vou mostrar na tela.', en:"The total amount is here; I'll show it on the screen.", es:'El monto total está aquí; se lo muestro en la pantalla.'},
+  {cat:'Fatura e pagamento', pt:'Você pode parcelar este valor.', en:'You can pay this amount in installments.', es:'Puede pagar este monto en cuotas.'},
+  {cat:'Fatura e pagamento', pt:'Vou simular as opções de parcelamento para você.', en:"I'll simulate the installment options for you.", es:'Voy a simular las opciones de pago en cuotas para usted.'},
+  {cat:'Fatura e pagamento', pt:'Depois do pagamento, guarde o comprovante.', en:'After paying, please keep the receipt.', es:'Después de pagar, guarde el comprobante.'},
+  {cat:'Falta de energia', pt:'Está sem energia em casa?', en:'Is there no power at your home?', es:'¿Está sin energía en su casa?'},
+  {cat:'Falta de energia', pt:'A falta de energia é só na sua casa ou na rua toda?', en:'Is the outage only at your home or on the whole street?', es:'¿El corte de energía es solo en su casa o en toda la calle?'},
+  {cat:'Falta de energia', pt:'Vou registrar a ocorrência agora.', en:"I'll register the report now.", es:'Voy a registrar el reporte ahora.'},
+  {cat:'Conversa', pt:'Pode repetir devagar, por favor?', en:'Could you repeat that slowly, please?', es:'¿Puede repetirlo despacio, por favor?'},
+  {cat:'Conversa', pt:'Não entendi. Pode escrever aqui?', en:"I didn't understand. Could you write it here?", es:'No entendí. ¿Puede escribirlo aquí?'},
+  {cat:'Conversa', pt:'Vou mostrar a tradução na tela.', en:"I'll show the translation on the screen.", es:'Voy a mostrar la traducción en la pantalla.'},
+  {cat:'Conversa', pt:'Vou confirmar as informações antes de finalizar.', en:"I'll confirm the information before finishing.", es:'Voy a confirmar la información antes de finalizar.'},
+  {cat:'Encerramento', pt:'O atendimento foi concluído.', en:'Your request has been completed.', es:'Su atención ha sido concluida.'},
+  {cat:'Encerramento', pt:'Precisa de mais alguma coisa?', en:'Do you need anything else?', es:'¿Necesita algo más?'},
+  {cat:'Encerramento', pt:'Obrigado pela paciência.', en:'Thank you for your patience.', es:'Gracias por su paciencia.'},
+  {cat:'Encerramento', pt:'Tenha um bom dia!', en:'Have a nice day!', es:'¡Que tenga un buen día!'}
+];
+const CATEGORIAS = [...new Set(FRASES.map(f => f.cat))];
+
+function normalizarLang(v){ return String(v || '').replace(/_/g, '-').toLowerCase(); }
+
+/* Pontua vozes do aparelho: idioma exato e vozes naturais/neurais primeiro. */
+function pontuarVoz(voz, alvo){
+  const lang = normalizarLang(voz && voz.lang);
+  const target = normalizarLang(alvo);
+  const nome = String((voz && voz.name) || '').toLowerCase();
+  let pontos = 0;
+  if (lang === target) pontos += 50;
+  else if (lang.split('-')[0] === target.split('-')[0]) pontos += 30;
+  else return -1000;
+  if (/natural|neural|premium|enhanced|wavenet/.test(nome)) pontos += 40;
+  if (nome.includes('google')) pontos += 25;
+  if (nome.includes('microsoft')) pontos += 20;
+  if (nome.includes('online')) pontos += 15;
+  if (voz && voz.localService) pontos += 5;
+  if (voz && voz.default) pontos += 10;
+  if (/compact|espeak|festival/.test(nome)) pontos -= 40;
+  return pontos;
+}
+function ordenarVozes(vozes, alvo){
+  return [...(vozes || [])]
+    .map(v => ({voz: v, pontos: pontuarVoz(v, alvo)}))
+    .filter(x => x.pontos > -1000)
+    .sort((a, b) => b.pontos - a.pontos)
+    .map(x => x.voz);
+}
+
+/* A API gratuita aceita até ~500 bytes por chamada: divide em blocos seguros. */
+function chunks(text){
+  const size = s => new TextEncoder().encode(s).length;
+  const parts = []; let cur = '';
+  for (const word of String(text).split(/\s+/).filter(Boolean)) {
+    for (const w of word.match(/.{1,120}/gu) || []) {
+      const next = cur ? cur + ' ' + w : w;
+      if (size(next) > 480 && cur) { parts.push(cur); cur = w; } else cur = next;
+    }
+  }
+  if (cur) parts.push(cur);
+  return parts;
+}
+
+/* Segmenta a fala em trechos curtos p/ não travar motores de voz. */
+function segmentarFala(text){
+  const sentences = (String(text).match(/[^.!?。！？]+[.!?。！？]*/g) || [String(text)])
+    .map(s => s.trim()).filter(Boolean);
+  const pieces = [];
+  for (const sentence of sentences) {
+    let current = '';
+    for (const word of sentence.split(/\s+/)) {
+      const candidate = current ? current + ' ' + word : word;
+      if (candidate.length > 220 && current) { pieces.push(current); current = word; }
+      else current = candidate;
+    }
+    if (current) pieces.push(current);
+  }
+  return pieces;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {FRASES, CATEGORIAS, normalizarLang, pontuarVoz, ordenarVozes, chunks, segmentarFala};
+}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const codes = {en:'en-US', es:'es-ES', pt:'pt-BR'};
+const nomes = {en:'Inglês', es:'Espanhol', pt:'Português'};
+let lang = 'en', toPt = true, result = '', resultLang = 'pt', rec = null, seq = 0;
+let categoria = 'Todas';
+const from = () => toPt ? lang : 'pt';
+const to = () => toPt ? 'pt' : lang;
+const say = t => { $('msg').textContent = t; };
+
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('blabla:' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem('blabla:' + k, JSON.stringify(v)); } catch {} }
+};
+
+function label(){
+  $('de').textContent = nomes[from()];
+  $('para').textContent = nomes[to()];
+  $('clientWho').textContent = 'Cliente (' + nomes[lang] + ')';
+}
+function setResult(text, langCode){
+  result = text; resultLang = langCode;
+  $('out').textContent = text;
+  const has = Boolean(text);
+  ['play','slow','copy'].forEach(id => $(id).disabled = !has);
+  $('openBig').disabled = !has;
+  $('bigText').textContent = text;
+}
+function reset(){ seq++; setResult('', to()); say(''); stopSpeech(); }
+
+/* ---------- Tradução livre (MyMemory, gratuito, sem chave) ---------- */
+function decode(s){ const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
+async function traduzirTexto(text, de, para){
+  const done = [];
+  for (const part of chunks(text)) {
+    const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(part) +
+      '&langpair=' + codes[de] + '|' + codes[para];
+    const r = await fetch(url);
+    const d = await r.json();
+    if (Number(d.responseStatus) === 429 || d.quotaFinished)
+      throw new Error('Limite gratuito do dia atingido. As frases prontas continuam funcionando.');
+    if (Number(d.responseStatus) !== 200 || !d.responseData)
+      throw new Error('O serviço não conseguiu traduzir. Tente de novo ou use uma frase pronta.');
+    done.push(decode(d.responseData.translatedText));
+  }
+  return done.join(' ');
+}
+function erroTraducao(e){
+  return e instanceof TypeError
+    ? 'Sem internet para o texto livre. As frases prontas abaixo funcionam offline.'
+    : e.message;
+}
+async function translate(){
+  const text = $('src').value.trim();
+  if (!text) return say('Escreva, fale ou toque numa frase pronta.');
+  reset(); const mine = seq; say('Traduzindo…'); $('go').disabled = true;
+  try {
+    const out = await traduzirTexto(text, from(), to());
+    if (mine !== seq) return;
+    setResult(out, to()); say('');
+    registrarHistorico(text, out, from(), to());
+    if ($('auto').checked) speak();
+  } catch (e) { if (mine === seq) say(erroTraducao(e)); }
+  finally { $('go').disabled = false; }
+}
+
+/* ---------- Frases prontas (offline, sem sair do aparelho) ---------- */
+function renderFrases(){
+  const chips = $('catChips'); chips.innerHTML = '';
+  ['Todas', ...CATEGORIAS].forEach(cat => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = cat;
+    b.setAttribute('aria-pressed', String(cat === categoria));
+    b.onclick = () => { categoria = cat; renderFrases(); };
+    chips.append(b);
+  });
+  const list = $('phraseList'); list.innerHTML = '';
+  FRASES.filter(f => categoria === 'Todas' || f.cat === categoria).forEach(f => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'phrase';
+    const strong = document.createElement('b'); strong.textContent = f.pt;
+    const small = document.createElement('span'); small.textContent = f[lang];
+    b.append(strong, small);
+    b.setAttribute('aria-label', 'Falar em ' + nomes[lang] + ': ' + f.pt);
+    b.onclick = () => usarFrase(f);
+    list.append(b);
+  });
+}
+function usarFrase(f){
+  rec?.abort();
+  toPt = false; label(); refreshVoices();
+  $('src').value = f.pt;
+  setResult(f[lang], lang);
+  say('Frase pronta: funciona sem internet.');
+  registrarHistorico(f.pt, f[lang], 'pt', lang);
+  if ($('auto').checked) speak();
+}
+
+/* ---------- Voz: melhor do aparelho, velocidade, repetir devagar ---------- */
+let availableVoices = [], orderedVoices = [], audioToken = 0;
+function refreshVoices(){
+  const sel = $('voiceSelect');
+  if (!window.speechSynthesis) { sel.innerHTML = '<option value="">Síntese de voz indisponível</option>'; return; }
+  availableVoices = speechSynthesis.getVoices() || [];
+  orderedVoices = ordenarVozes(availableVoices, codes[resultLang || to()]);
+  sel.innerHTML = '';
+  if (!orderedVoices.length) {
+    sel.add(new Option('Nenhuma voz de ' + nomes[resultLang || to()] + ' neste aparelho', ''));
+    return;
+  }
+  orderedVoices.forEach((v, i) => {
+    sel.add(new Option(v.name + ' (' + v.lang + ')' + (i === 0 ? ' — recomendada' : ''), v.name + '|' + v.lang));
+  });
+  const saved = store.get('voz:' + (resultLang || to()), '');
+  if (saved && [...sel.options].some(o => o.value === saved)) sel.value = saved;
+}
+function selectedVoice(){
+  const key = $('voiceSelect').value;
+  return orderedVoices.find(v => v.name + '|' + v.lang === key) || orderedVoices[0] || null;
+}
+function speak(rateOverride, textOverride, langOverride){
+  const text = textOverride || result;
+  const langCode = langOverride || resultLang;
+  if (!text) return;
+  if (!window.speechSynthesis) return say('Este navegador não disponibiliza reprodução de voz.');
+  speechSynthesis.cancel();
+  const token = ++audioToken;
+  const voices = ordenarVozes(speechSynthesis.getVoices() || [], codes[langCode]);
+  const saved = store.get('voz:' + langCode, '');
+  const voice = voices.find(v => v.name + '|' + v.lang === saved) || voices[0] || null;
+  const rate = rateOverride || Number($('rate').value);
+  const pitch = Number($('pitch').value);
+  const pieces = segmentarFala(text);
+  let i = 0;
+  const next = () => {
+    if (token !== audioToken || i >= pieces.length) return;
+    const u = new SpeechSynthesisUtterance(pieces[i++]);
+    u.lang = codes[langCode]; u.rate = rate; u.pitch = pitch;
+    if (voice) u.voice = voice;
+    u.onend = () => { if (token === audioToken) next(); };
+    u.onerror = ev => {
+      if (token === audioToken && ev.error !== 'canceled' && ev.error !== 'interrupted')
+        say('Falha ao reproduzir a voz. Tente outra voz na lista.');
+    };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function stopSpeech(){ audioToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+/* ---------- Microfone (reconhecimento do navegador) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const dica = ' Você também pode tocar no campo de texto e usar o microfone do teclado.';
+function ouvir(langCode, onText, onMsg, btn){
+  if (rec) { rec.stop(); return; }
+  if (!SR) return onMsg('Este navegador não capta voz. Abra no Chrome, Edge ou Safari.' + dica);
+  if (!['https:', 'http:'].includes(location.protocol))
+    return onMsg('Aberto como arquivo, o microfone fica bloqueado. Abra por um link HTTPS.' + dica);
+  rec = new SR();
+  rec.lang = codes[langCode];
+  rec.interimResults = true;
+  let failed = false, finalText = '';
+  rec.onresult = e => { finalText = Array.from(e.results, r => r[0].transcript).join(' '); onText(finalText, false); };
+  rec.onerror = e => {
+    failed = true;
+    const m = {'service-not-allowed':'O serviço de voz está bloqueado. Abra no navegador, não dentro de outro app.','audio-capture':'Nenhum microfone disponível.','language-not-supported':'Idioma de voz não disponível neste aparelho.','not-allowed':'Permita o uso do microfone nas configurações do navegador.','no-speech':'Não ouvi nada. Tente de novo.','network':'O reconhecimento de voz precisa de internet.'};
+    if (e.error !== 'aborted') onMsg((m[e.error] || 'Não foi possível captar o áudio.') + dica);
+  };
+  rec.onend = () => {
+    rec = null; btn.classList.remove('on');
+    btn.textContent = btn.dataset.label || 'Falar';
+    if (!failed && finalText.trim()) onText(finalText.trim(), true);
+  };
+  try {
+    rec.start(); btn.classList.add('on'); btn.dataset.label = btn.textContent; btn.textContent = 'Parar';
+    onMsg('Ouvindo…');
+  } catch { rec = null; onMsg('Não foi possível iniciar o microfone.'); }
+}
+$('mic').onclick = () => {
+  if (rec) return rec.stop();
+  reset(); $('src').value = '';
+  ouvir(from(), (text, done) => { $('src').value = text; if (done) translate(); }, say, $('mic'));
+  $('miclb').textContent = rec ? 'Parar' : 'Falar';
+};
+
+/* ---------- Histórico local ---------- */
+function registrarHistorico(src, out, de, para){
+  if (!$('saveHist').checked) return;
+  const hist = store.get('historico', []);
+  hist.unshift({src, out, de, para, quando: Date.now()});
+  store.set('historico', hist.slice(0, 30));
+  renderHistorico();
+}
+function renderHistorico(){
+  const list = $('histList'); list.innerHTML = '';
+  const hist = store.get('historico', []);
+  if (!hist.length) {
+    const p = document.createElement('p'); p.className = 'empty';
+    p.textContent = 'Nada ainda. As traduções desta conversa aparecem aqui.';
+    list.append(p); return;
+  }
+  hist.forEach(h => {
+    const b = document.createElement('button'); b.type = 'button';
+    const strong = document.createElement('b'); strong.textContent = h.out;
+    const small = document.createElement('span');
+    small.textContent = nomes[h.de] + ' → ' + nomes[h.para] + ' · ' + h.src;
+    b.append(strong, small);
+    b.onclick = () => {
+      lang = h.de === 'pt' ? h.para : h.de;
+      toPt = h.para === 'pt';
+      document.querySelectorAll('[data-lang]').forEach(x =>
+        x.setAttribute('aria-pressed', String(x.dataset.lang === lang)));
+      label(); renderFrases();
+      $('src').value = h.src; setResult(h.out, h.para); refreshVoices();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    };
+    list.append(b);
+  });
+}
+$('clearHist').onclick = () => { store.set('historico', []); renderHistorico(); say('Histórico apagado deste aparelho.'); };
+
+/* ---------- Tela grande ---------- */
+function abrirOverlay(id){ $(id).hidden = false; document.body.style.overflow = 'hidden'; }
+function fecharOverlay(id){ $(id).hidden = true; document.body.style.overflow = ''; stopSpeech(); }
+$('openBig').onclick = () => {
+  if (!result) return;
+  $('bigText').textContent = result;
+  abrirOverlay('bigOverlay');
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  $('bigClose').focus();
+};
+$('bigClose').onclick = () => { fecharOverlay('bigOverlay'); document.exitFullscreen?.().catch(() => {}); };
+$('bigPlay').onclick = () => speak();
+$('bigSlow').onclick = () => speak(0.65);
+
+/* ---------- Conversa frente a frente ---------- */
+let faceClientText = '';
+$('openFace').onclick = () => { label(); abrirOverlay('faceOverlay'); $('faceClose').focus(); };
+$('faceClose').onclick = () => { rec?.abort(); fecharOverlay('faceOverlay'); };
+async function faceTraduzir(text, de, para){
+  $('faceMsg').textContent = 'Traduzindo…';
+  try {
+    const out = await traduzirTexto(text, de, para);
+    $('faceMsg').textContent = '';
+    return out;
+  } catch (e) { $('faceMsg').textContent = erroTraducao(e); return ''; }
+}
+$('faceSend').onclick = async () => {
+  const text = $('faceInput').value.trim();
+  if (!text) return;
+  $('attText').textContent = text;
+  const out = await faceTraduzir(text, 'pt', lang);
+  if (!out) return;
+  faceClientText = out;
+  $('clientText').textContent = out;
+  registrarHistorico(text, out, 'pt', lang);
+  speak(undefined, out, lang);
+};
+$('faceInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('faceSend').click(); });
+$('attMic').onclick = () => ouvir('pt', async (text, done) => {
+  $('attText').textContent = text;
+  if (!done) return;
+  const out = await faceTraduzir(text, 'pt', lang);
+  if (!out) return;
+  faceClientText = out;
+  $('clientText').textContent = out;
+  registrarHistorico(text, out, 'pt', lang);
+  speak(undefined, out, lang);
+}, t => { $('faceMsg').textContent = t; }, $('attMic'));
+$('clientMic').onclick = () => ouvir(lang, async (text, done) => {
+  $('clientText').textContent = text;
+  if (!done) return;
+  const out = await faceTraduzir(text, lang, 'pt');
+  if (!out) return;
+  $('attText').textContent = out;
+  registrarHistorico(text, out, lang, 'pt');
+  speak(undefined, out, 'pt');
+}, t => { $('faceMsg').textContent = t; }, $('clientMic'));
+$('clientPlay').onclick = () => { if (faceClientText) speak(undefined, faceClientText, lang); };
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('bigOverlay').hidden) $('bigClose').click();
+  if (!$('faceOverlay').hidden) $('faceClose').click();
+});
+
+/* ---------- Controles principais ---------- */
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
+  lang = b.dataset.lang;
+  document.querySelectorAll('[data-lang]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  rec?.abort(); reset(); label(); renderFrases(); refreshVoices();
+  store.set('lang', lang);
+});
+$('swap').onclick = () => {
+  const previous = result;
+  rec?.abort(); reset(); toPt = !toPt; label(); refreshVoices();
+  if (previous) $('src').value = previous;
+};
+$('src').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('go').click(); });
+$('go').onclick = translate;
+$('play').onclick = () => speak();
+$('slow').onclick = () => speak(0.65);
+$('clear').onclick = () => { rec?.abort(); $('src').value = ''; reset(); };
+$('copy').onclick = async () => {
+  if (!result) return;
+  try { await navigator.clipboard.writeText(result); say('Copiado.'); }
+  catch { say('Não foi possível copiar. Selecione o texto.'); }
+};
+$('rate').addEventListener('input', () => {
+  $('rateValue').textContent = Number($('rate').value).toFixed(2).replace('.', ',') + '×';
+  store.set('rate', $('rate').value);
+});
+$('pitch').addEventListener('input', () => {
+  $('pitchValue').textContent = Number($('pitch').value).toFixed(2).replace('.', ',');
+  store.set('pitch', $('pitch').value);
+});
+$('auto').addEventListener('change', () => store.set('auto', $('auto').checked));
+$('saveHist').addEventListener('change', () => store.set('saveHist', $('saveHist').checked));
+$('voiceSelect').addEventListener('change', () => {
+  store.set('voz:' + resultLang, $('voiceSelect').value);
+  const v = selectedVoice();
+  if (v) say('Voz selecionada: ' + v.name + ' (' + v.lang + ').');
+});
+$('refreshVoices').onclick = () => { refreshVoices(); say('Lista de vozes atualizada.'); };
+$('stopAudio').onclick = () => { stopSpeech(); say('Reprodução interrompida.'); };
+if (window.speechSynthesis) {
+  speechSynthesis.onvoiceschanged = refreshVoices;
+  setTimeout(refreshVoices, 500);
+}
+
+/* ---------- Rede / offline ---------- */
+function netStatus(){
+  const el = $('net');
+  if (navigator.onLine) { el.textContent = ''; el.className = ''; }
+  else {
+    el.textContent = 'Sem internet: texto livre pausado, frases prontas funcionando.';
+    el.className = 'off';
+  }
+}
+window.addEventListener('online', netStatus);
+window.addEventListener('offline', netStatus);
+
+/* ---------- Diagnóstico e autor ---------- */
+$('devToggle').onclick = () => {
+  const open = $('devPanel').classList.toggle('hide') === false;
+  $('devToggle').setAttribute('aria-expanded', String(open));
+  if (open) runDiagnostics();
+};
+function runDiagnostics(){
+  const entries = [
+    ['Navegador', navigator.userAgent],
+    ['Conexão', navigator.onLine ? 'Conectado' : 'Sem conexão'],
+    ['Protocolo', location.protocol],
+    ['Síntese de voz', window.speechSynthesis ? 'Disponível' : 'Indisponível'],
+    ['Vozes do idioma atual', String(orderedVoices.length)],
+    ['Reconhecimento de voz', SR ? 'Disponível' : 'Indisponível'],
+    ['Frases prontas offline', String(FRASES.length)],
+    ['Tradução livre', 'MyMemory API (serviço externo gratuito)']
+  ];
+  $('devInfo').innerHTML = '';
+  entries.forEach(([name, value]) => {
+    const wrap = document.createElement('div');
+    const dt = document.createElement('dt'); dt.textContent = name;
+    const dd = document.createElement('dd'); dd.textContent = value;
+    wrap.append(dt, dd); $('devInfo').append(wrap);
+  });
+}
+$('runDiagnostics').onclick = runDiagnostics;
+(() => {
+  const a = $('autor'), b = $('sobre');
+  const set = o => { a.classList.toggle('hide', !o); b.setAttribute('aria-expanded', String(o)); if (o) a.scrollIntoView({block:'nearest'}); };
+  b.onclick = e => { e.stopPropagation(); set(a.classList.contains('hide')); };
+  $('fechar').onclick = () => set(false);
+  document.addEventListener('click', e => { if (!a.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+})();
+
+/* ---------- Início ---------- */
+(function init(){
+  lang = store.get('lang', 'en') === 'es' ? 'es' : 'en';
+  document.querySelectorAll('[data-lang]').forEach(x =>
+    x.setAttribute('aria-pressed', String(x.dataset.lang === lang)));
+  $('rate').value = store.get('rate', '0.95');
+  $('pitch').value = store.get('pitch', '1');
+  $('auto').checked = store.get('auto', true);
+  $('saveHist').checked = store.get('saveHist', true);
+  $('rate').dispatchEvent(new Event('input'));
+  $('pitch').dispatchEvent(new Event('input'));
+  label(); renderFrases(); renderHistorico(); refreshVoices(); netStatus();
+})();
+</script>
+</body>
+</html>

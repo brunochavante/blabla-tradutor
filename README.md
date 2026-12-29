@@ -1,5 +1,9 @@
 # Blá Blá Blá Tradutor — versão 3.0
 
+
+**Usar online:** https://brunochavante.github.io/blabla-tradutor/  
+**Usar offline:** baixe `blabla-tradutor-v3.html` e abra no navegador, sem internet.
+
 Aplicativo de Bruno Eugênio Teixeira dos Santos Chavante para se comunicar com consumidores estrangeiros no atendimento: português, inglês e espanhol, falando, escrevendo ou tocando numa frase pronta.
 
 Arquivo único: `blabla-tradutor-v3.html`. Sem custo, sem chave de API e sem biblioteca externa: basta abrir o HTML no navegador.

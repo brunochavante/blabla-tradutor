@@ -92,6 +92,16 @@ footer .hb{display:flex;gap:8px;align-items:center;border-radius:999px;border-co
 #devInfo div{background:var(--bg);border-radius:10px;padding:8px;font-size:.82rem;overflow-wrap:anywhere}
 #devInfo dt{color:var(--soft)}#devInfo dd{margin:2px 0 0;font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ===== Tema painel escuro (referência de Bruno, 31/12/2026) ===== */
+:root{color-scheme:dark;--bg:#04120c;--card:rgba(255,255,255,.045);--ink:#eafff3;--soft:#9db8aa;--line:rgba(143,245,200,.16);--brand:#06231a;--accent:#19c37d;--accent-ink:#04120c;--chip:rgba(25,195,125,.16)}
+body{background:radial-gradient(900px 500px at 75% -10%,rgba(25,195,125,.28),transparent 60%),radial-gradient(700px 420px at 0% 0%,rgba(143,245,200,.12),transparent 55%),linear-gradient(160deg,#06231a,#04120c 55%,#030d09);min-height:100vh}
+header{background:rgba(4,18,12,.55);border-bottom:1px solid rgba(143,245,200,.16)}
+.card,details.card{background:rgba(255,255,255,.045);border:1px solid rgba(143,245,200,.16);border-radius:18px;box-shadow:0 12px 28px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+button,.btn{border-radius:999px}
+button.p,.btn.p,.btn{background:linear-gradient(135deg,#19c37d,#0e9f66);color:#04120c;border-color:transparent;font-weight:700}
+input,select,textarea{color-scheme:dark}
+select option{background:#06231a;color:#eafff3}
 </style>
 </head>
 <body>

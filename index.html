@@ -155,7 +155,7 @@ th,td{overflow-wrap:normal;word-break:normal;white-space:nowrap}
 td a{overflow-wrap:anywhere;word-break:break-word}
 table{min-width:640px}
 .rolagem,main section{overflow-x:auto}
-button{white-space:nowrap}
+button{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}button{min-width:0}
 .linhaC button{flex:none}
 
 /* Chave seletora de tema sol/lua (aprovado por Bruno, 31/12/2026) */
@@ -491,7 +491,7 @@ function erroTraducao(e){
 }
 async function translate(){
   const text = $('src').value.trim();
-  if (!text) return say('Escreva, fale ou toque numa frase pronta.');
+  if (!text) { $('src').setAttribute('aria-invalid','true'); say('Escreva o texto, toque em Falar ou escolha uma frase pronta abaixo.'); $('src').focus(); return; } $('src').removeAttribute('aria-invalid');
   reset(); const mine = seq; say('Traduzindo…'); $('go').disabled = true;
   try {
     const out = await traduzirTexto(text, from(), to());
@@ -635,8 +635,9 @@ function renderHistorico(){
   const hist = store.get('historico', []);
   if (!hist.length) {
     const p = document.createElement('p'); p.className = 'empty';
-    p.textContent = 'Nada ainda. As traduções desta conversa aparecem aqui.';
-    list.append(p); return;
+    p.textContent = 'Nada ainda. Traduza um texto ou toque numa frase pronta e a conversa aparece aqui.';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Traduzir um texto'; b.onclick = () => { $('src').focus(); window.scrollTo({top: 0, behavior: 'smooth'}); };
+    list.append(p, b); return;
   }
   hist.forEach(h => {
     const b = document.createElement('button'); b.type = 'button';
@@ -686,7 +687,7 @@ async function faceTraduzir(text, de, para){
 }
 $('faceSend').onclick = async () => {
   const text = $('faceInput').value.trim();
-  if (!text) return;
+  if (!text) { $('faceInput').setAttribute('aria-invalid','true'); $('faceMsg').textContent = 'Escreva em português para traduzir para o cliente.'; $('faceInput').focus(); return; } $('faceInput').removeAttribute('aria-invalid');
   $('attText').textContent = text;
   const out = await faceTraduzir(text, 'pt', lang);
   if (!out) return;
@@ -877,7 +878,7 @@ $('runDiagnostics').onclick = runDiagnostics;
     if(/exportar|gerar|baixar/i.test(b.textContent)&&b.getAttribute('aria-busy')!=='true'){
       const original=b.textContent; b.setAttribute('aria-busy','true'); b.disabled=true; b.textContent='Preparando dados…';
       setTimeout(()=>{b.textContent='Gerando arquivo…';},600);
-      setTimeout(()=>{b.textContent='Gerando arquivo… (pode levar alguns segundos)';},10000);
+      setTimeout(()=>{b.textContent='Gerando arquivo…';},10000);
       setTimeout(()=>{b.removeAttribute('aria-busy');b.disabled=false;b.textContent=original;},3500);
     }
   },true);

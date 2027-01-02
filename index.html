@@ -55,6 +55,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .hist{display:grid;gap:8px}
 .hist button{text-align:left;border-radius:13px;height:auto;padding:10px 14px}
 .hist b{display:block}.hist span{color:var(--soft);font-weight:400;font-size:.9rem}
+.hist-legado{border:1px solid var(--line);border-radius:13px;padding:10px 14px;margin:0 0 10px}
+.hist-legado[hidden]{display:none}
+.hist-legado p{margin:0;color:var(--soft);font-size:.9rem}
+.hist-legado .row{margin-top:10px}
 .empty{color:var(--soft);margin:0}
 .overlay{position:fixed;inset:0;background:var(--brand);color:#fff;z-index:50;display:flex;flex-direction:column}
 .overlay[hidden]{display:none}
@@ -94,7 +98,7 @@ footer .hb{display:flex;gap:8px;align-items:center;border-radius:999px;border-co
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ===== Modelo aprovado por Bruno (01/01/2027): petróleo, vidro, depressão e chanfro ===== */
-:root{color-scheme:dark;--bg:#081c12;--card:#143527;--groove:#0a2115;--ink:#eafff3;--soft:#9db8aa;--line:rgba(255,255,255,.20);--brand:#081c12;--accent:#19c37d;--accent-ink:#04120c;--chip:#1d4a36}
+:root{color-scheme:dark;--bg:#081c12;--card:#143527;--groove:#0a2115;--ink:#eafff3;--soft:#9db8aa;--line:rgba(255,255,255,.20);--brand:#081c12;--accent:#19c37d;--accent-ink:#fff;--chip:#1d4a36}
 body{background:#081c12;min-height:100vh}
 header{background:#081c12;color:#eafff3;border-bottom:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.32)}
 .card:not(.res),details.card{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(0,0,0,.10)),#143527;border:1px solid rgba(255,255,255,.20);border-radius:27px;box-shadow:16px 16px 34px #030d07,-16px -16px 34px #1d4a36,inset 1px 1px 0 rgba(255,255,255,.28),inset -1px -1px 0 rgba(0,0,0,.35)}
@@ -198,6 +202,7 @@ html[data-theme=light] #temaBtn .bolinha{left:3px}
       <button id="clear" type="button">Limpar</button>
       <button id="go" type="button">Traduzir</button>
     </div>
+    <p class="hint">O texto livre é enviado ao serviço gratuito MyMemory para traduzir: não informe dados sigilosos. As frases prontas não saem do aparelho.</p>
   </section>
 
   <p id="net" role="status"></p>
@@ -221,12 +226,19 @@ html[data-theme=light] #temaBtn .bolinha{left:3px}
 
   <section class="card" aria-label="Histórico da conversa">
     <h2>Histórico desta conversa</h2>
+    <div class="hist-legado" id="histLegado" hidden>
+      <p><strong>Histórico antigo encontrado.</strong> Ele foi guardado automaticamente pela versão anterior, antes de você escolher. Nada novo será guardado enquanto a opção abaixo estiver desligada. Apague o que já está salvo (segure o botão para confirmar) ou mantenha e passe a guardar daqui em diante.</p>
+      <div class="row">
+        <button id="histLegadoApagar" type="button">Apagar histórico antigo</button>
+        <button id="histLegadoManter" type="button">Manter e guardar</button>
+      </div>
+    </div>
     <div class="hist" id="histList"></div>
     <div class="row" style="margin-top:10px">
       <button id="clearHist" type="button">Apagar histórico</button>
     </div>
-    <label class="check"><input type="checkbox" id="saveHist" checked> Guardar histórico neste aparelho</label>
-    <p class="hint">O histórico fica só neste aparelho, para retomar a conversa se a tela fechar. Apague ao terminar o atendimento se preferir.</p>
+    <label class="check"><input type="checkbox" id="saveHist"> Guardar histórico neste aparelho</label>
+    <p class="hint">Desligado por padrão: nada é guardado neste aparelho. Ligue só se quiser retomar a conversa se a tela fechar; o histórico fica só neste aparelho (até 30 itens) e pode ser apagado ao terminar o atendimento.</p>
   </section>
 
   <section class="card" aria-label="Configurações de voz">
@@ -302,7 +314,7 @@ html[data-theme=light] #temaBtn .bolinha{left:3px}
 <div class="at">Software • Technology • Innovation</div>
 <hr>
 <p class="ab">Este aplicativo nasceu da necessidade de se comunicar com consumidores estrangeiros no atendimento. Ele traduz entre português, inglês e espanhol, com frases prontas do atendimento que funcionam sem internet, modo conversa frente a frente e tela grande para mostrar ao cliente. Confira traduções importantes antes de usar.</p>
-<p class="ab">Privacidade: o texto livre é enviado ao serviço gratuito MyMemory para traduzir; as frases prontas não saem do aparelho. O reconhecimento de voz pode enviar áudio a serviços do navegador. O histórico fica só neste aparelho. Não informe dados sigilosos.</p>
+<p class="ab">Privacidade: o texto livre é enviado ao serviço gratuito MyMemory para traduzir; as frases prontas não saem do aparelho. O reconhecimento de voz pode enviar áudio a serviços do navegador. O histórico vem desligado por padrão e, se você ligar, fica só neste aparelho. Não informe dados sigilosos.</p>
 <div class="vr">Versão 3.0 · Atualizado em dezembro de 2026</div>
 </section>
 </footer>
@@ -396,8 +408,19 @@ function segmentarFala(text){
   return pieces;
 }
 
+/* Privacidade do histórico: só guarda com escolha explícita da pessoa.
+   escolha: true/false salvos, ou null/ausente se nunca escolheu.
+   Sem escolha, o padrão é NÃO guardar; se já houver itens salvos da
+   versão antiga (que guardava sozinha), são "legado": oferecer apagar
+   ou manter, nunca apagar em silêncio. Valor estranho conta como
+   "nunca escolheu" (falha para o lado seguro: não guarda). */
+function decidirHistorico(escolha, qtdSalvos){
+  const explicita = escolha === true || escolha === false;
+  return {guardar: escolha === true, legado: !explicita && Number(qtdSalvos) > 0};
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {FRASES, CATEGORIAS, normalizarLang, pontuarVoz, ordenarVozes, chunks, segmentarFala};
+  module.exports = {FRASES, CATEGORIAS, normalizarLang, pontuarVoz, ordenarVozes, chunks, segmentarFala, decidirHistorico};
 }
 
 /* Ímã no computador + segurar pra confirmar (31/12/2026) */
@@ -618,17 +641,21 @@ $('mic').onclick = () => {
 /* ---------- Histórico local ---------- */
 function registrarHistorico(src, out, de, para){
   if (!$('saveHist').checked) return;
-  const hist = store.get('historico', []);
+  const salvo = store.get('historico', []);
+  const hist = Array.isArray(salvo) ? salvo : [];
   hist.unshift({src, out, de, para, quando: Date.now()});
   store.set('historico', hist.slice(0, 30));
   renderHistorico();
 }
 function renderHistorico(){
   const list = $('histList'); list.innerHTML = '';
-  const hist = store.get('historico', []);
+  const salvo = store.get('historico', []);
+  const hist = Array.isArray(salvo) ? salvo : [];
   if (!hist.length) {
     const p = document.createElement('p'); p.className = 'empty';
-    p.textContent = 'Nada ainda. Traduza um texto ou toque numa frase pronta e a conversa aparece aqui.';
+    p.textContent = $('saveHist').checked
+      ? 'Nada ainda. Traduza um texto ou toque numa frase pronta e a conversa aparece aqui.'
+      : 'Nada guardado. O histórico está desligado: as traduções não ficam salvas neste aparelho. Ligue a opção abaixo se quiser guardar.';
     const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Traduzir um texto'; b.onclick = () => { $('src').focus(); window.scrollTo({top: 0, behavior: 'smooth'}); };
     list.append(p, b); return;
   }
@@ -650,7 +677,20 @@ function renderHistorico(){
     list.append(b);
   });
 }
-$('clearHist').onclick = () => { store.set('historico', []); renderHistorico(); say('Histórico apagado deste aparelho.'); };
+$('clearHist').onclick = () => { store.set('historico', []); $('histLegado').hidden = true; renderHistorico(); say('Histórico apagado deste aparelho.'); };
+/* Histórico antigo (guardado pela versão anterior sem escolha): a pessoa decide. */
+$('histLegadoApagar').onclick = () => {
+  store.set('historico', []); store.set('saveHist', false);
+  $('saveHist').checked = false; $('histLegado').hidden = true;
+  renderHistorico();
+  say('Histórico antigo apagado. Nada novo será guardado enquanto a opção estiver desligada.');
+};
+$('histLegadoManter').onclick = () => {
+  store.set('saveHist', true);
+  $('saveHist').checked = true; $('histLegado').hidden = true;
+  renderHistorico();
+  say('Histórico mantido e ligado: as próximas traduções serão guardadas neste aparelho.');
+};
 
 /* ---------- Tela grande ---------- */
 function abrirOverlay(id){ $(id).hidden = false; document.body.style.overflow = 'hidden'; }
@@ -747,7 +787,14 @@ $('pitch').addEventListener('input', () => {
   store.set('pitch', $('pitch').value);
 });
 $('auto').addEventListener('change', () => store.set('auto', $('auto').checked));
-$('saveHist').addEventListener('change', () => store.set('saveHist', $('saveHist').checked));
+$('saveHist').addEventListener('change', () => {
+  store.set('saveHist', $('saveHist').checked);
+  if ($('saveHist').checked) $('histLegado').hidden = true;
+  renderHistorico();
+  say($('saveHist').checked
+    ? 'Histórico ligado: as próximas traduções serão guardadas neste aparelho.'
+    : 'Histórico desligado: nada novo será guardado. O que já está salvo continua até você apagar.');
+});
 $('voiceSelect').addEventListener('change', () => {
   store.set('voz:' + resultLang, $('voiceSelect').value);
   const v = selectedVoice();
@@ -815,7 +862,13 @@ $('runDiagnostics').onclick = runDiagnostics;
   $('rate').value = store.get('rate', '0.95');
   $('pitch').value = store.get('pitch', '1');
   $('auto').checked = store.get('auto', true);
-  $('saveHist').checked = store.get('saveHist', true);
+  /* Sem escolha salva, não guarda (padrão desligado). Histórico salvo
+     sem escolha é da versão antiga: mostra o aviso p/ apagar ou manter. */
+  const salvoHist = store.get('historico', []);
+  const decisaoHist = decidirHistorico(store.get('saveHist', null),
+    Array.isArray(salvoHist) ? salvoHist.length : 0);
+  $('saveHist').checked = decisaoHist.guardar;
+  if (decisaoHist.legado) $('histLegado').hidden = false;
   $('rate').dispatchEvent(new Event('input'));
   $('pitch').dispatchEvent(new Event('input'));
   label(); renderFrases(); renderHistorico(); refreshVoices(); netStatus();
